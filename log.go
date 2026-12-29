@@ -23,6 +23,17 @@ func Log(z *big.Float) *big.Float {
 
 	prec := z.Prec() + 64 // guard digits
 
+	// When z is close to 1, log(z) ≈ z-1 is small, and the scaling
+	// below cancels as many bits as there are zeros (or ones) between
+	// the point and the first significant bit of z-1. Add them to the
+	// working precision.
+	if !z.IsInf() {
+		d := new(big.Float).SetPrec(prec)
+		if exp := d.Sub(z, big.NewFloat(1)).MantExp(nil); exp < 0 {
+			prec += uint(-exp)
+		}
+	}
+
 	one := big.NewFloat(1).SetPrec(prec)
 	two := big.NewFloat(2).SetPrec(prec)
 	four := big.NewFloat(4).SetPrec(prec)
